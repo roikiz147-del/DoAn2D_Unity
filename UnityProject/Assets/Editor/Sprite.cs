@@ -14,8 +14,14 @@ public static class SpriteSetup
     public const string World1BgPath = "Assets/Leps_World/Images/LW3_World01-hd.png";
     public const string LevelSelectPath = "Assets/Leps_World/Images/LevelSelect.png";
     public const string FontPath = "Assets/Leps_World/Fonts/Doctor Soos Bold.ttf";
+    public const string InterFontPath = "Assets/Leps_World/Fonts/Inter-VariableFont_opsz,wght.ttf";
     public const string World1MusicPath = "Assets/Leps_World/Sound/World_1.mp3";
     public const string MenuMusicPath = "Assets/Leps_World/Sound/MainMenu.mp3";
+    public const string CoinSfxPath = "Assets/Leps_World/Sound/coin-recieved.mp3";
+    public const string HitSfxPath = "Assets/Leps_World/Sound/hit.mp3";
+    public const string JumpSfxPath = "Assets/Leps_World/Sound/jump.mp3";
+    public const string WinSfxPath = "Assets/Leps_World/Sound/game-winner.mp3";
+    public const string GameOverSfxPath = "Assets/Leps_World/Sound/game-over.mp3";
     public const string TileMap1Path = "Assets/Leps_World/Images/TileMap_1.png";
     public const string WhiteSquarePath = "Assets/Sprites/WhiteSquare.png";
     public const string NoFrictionPath = "Assets/Sprites/NoFriction.physicsMaterial2D";
@@ -85,6 +91,7 @@ public static class SpriteSetup
         SliceHudAndPortal();
         SliceBackgroundTexture();
         SliceGoalDoor();
+        ConfigureSfxImport();
     }
 
     static void SliceLepTexture()
@@ -399,7 +406,24 @@ public static class SpriteSetup
     }
 
     public static Font LoadFont() => AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+    public static Font LoadUiFont() => AssetDatabase.LoadAssetAtPath<Font>(InterFontPath);
     public static AudioClip LoadAudio(string path) => AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+
+    static void ConfigureSfxImport()
+    {
+        foreach (var path in new[] { CoinSfxPath, HitSfxPath, JumpSfxPath, WinSfxPath, GameOverSfxPath })
+        {
+            var ai = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (ai == null) continue;
+            var settings = ai.defaultSampleSettings;
+            if (settings.loadType != AudioClipLoadType.DecompressOnLoad)
+            {
+                settings.loadType = AudioClipLoadType.DecompressOnLoad;
+                ai.defaultSampleSettings = settings;
+                ai.SaveAndReimport();
+            }
+        }
+    }
 
     public static void EnsureFolder(string path)
     {

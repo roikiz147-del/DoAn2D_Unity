@@ -102,6 +102,7 @@ public static class UI
     static GUIStyle label, button;
     static Font font;
     public static void SetFont(Font f) { font = f; label = null; button = null; }
+    public static void UseFont(Font f) { if (label != null) label.font = f; if (button != null) button.font = f; }
 
     public static void Begin()
     {

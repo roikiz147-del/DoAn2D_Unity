@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     public static GameManager I;
     public int startLives = 3;
     public Font font;
+    public Font uiFont;
     public string menuScene = "MenuScene";
 
     [Header("HUD Icons")]
@@ -74,6 +75,7 @@ public class GameManager : MonoBehaviour
     void OnGUI()
     {
         UI.Begin();
+        UI.UseFont(font);
         if (livesIcon != null)
         {
             UI.DrawSprite(new Rect(20, 12, 52, 52), livesIcon);
@@ -94,6 +96,8 @@ public class GameManager : MonoBehaviour
             UI.OutlinedLabel(new Rect(20, 70, 280, 48), "Score: " + Score, 34, TextAnchor.MiddleLeft);
         }
 
+        // Dùng font hỗ trợ tiếng Việt (Inter) cho menu Tạm dừng, Chiến thắng, Trạng thái
+        UI.UseFont(uiFont != null ? uiFont : font);
         if (player != null) UI.Label(new Rect(20, 675, 500, 40), "Trạng thái: " + player.StateName, 22);
 
         if (State == GameState.Playing)

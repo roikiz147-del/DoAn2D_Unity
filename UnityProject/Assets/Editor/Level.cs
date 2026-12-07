@@ -29,9 +29,11 @@ public static class LevelSetup
         SetupMenuScene();
         SetupGameScene(lepSprites, pipeSprites, coinFrames, coinVanishFrames, pineFrames, pineVanishFrames, snailWalk, snailDead, goalDoorSprite, bgSprites, customFont, whiteSprite, noFriction);
         SetupBuildSettings();
+        // Mở sẵn MenuScene để bấm Play là vào thẳng màn hình Main Menu
+        EditorSceneManager.OpenScene("Assets/Scenes/MenuScene.unity", OpenSceneMode.Single);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[LevelSetup] Done building GameScene and MenuScene.");
+        Debug.Log("[LevelSetup] Done building GameScene and MenuScene (active: MenuScene).");
     }
 
     static void SetupGameScene(
@@ -82,22 +84,22 @@ public static class LevelSetup
         if (gm != null)
         {
             if (customFont != null) gm.font = customFont;
+            var uiFont = SpriteSetup.LoadUiFont();
+            if (uiFont != null) gm.uiFont = uiFont;
             var hudMap = SpriteSetup.LoadSpriteMap(SpriteSetup.LW3AssetsPath);
             if (hudMap.TryGetValue("Lep_Head_Icon", out var headIcon)) gm.livesIcon = headIcon;
             if (coinFrames != null && coinFrames.Length > 6) gm.scoreIcon = coinFrames[6];
             EditorUtility.SetDirty(gm);
         }
 
-        // AudioManager phát nhạc nền World_1.mp3 khi chạy map
+        // AudioManager phát nhạc nền World_1.mp3 + 5 SFX khi chạy map
         var am = Object.FindObjectOfType<AudioManager>();
         if (am == null)
         {
             var amObj = new GameObject("AudioManager");
             am = amObj.AddComponent<AudioManager>();
         }
-        var world1Clip = SpriteSetup.LoadAudio(SpriteSetup.World1MusicPath);
-        if (world1Clip != null) am.bgm = world1Clip;
-        EditorUtility.SetDirty(am);
+        AssignAudio(am, SpriteSetup.World1MusicPath);
 
         var oldLevel = GameObject.Find("Level");
         if (oldLevel != null) Object.DestroyImmediate(oldLevel);
@@ -412,11 +414,27 @@ public static class LevelSetup
 
         var am = Object.FindObjectOfType<AudioManager>();
         if (am == null) am = new GameObject("AudioManager").AddComponent<AudioManager>();
-        var menuClip = SpriteSetup.LoadAudio(SpriteSetup.MenuMusicPath);
-        if (menuClip != null) am.bgm = menuClip;
-        EditorUtility.SetDirty(am);
+        AssignAudio(am, SpriteSetup.MenuMusicPath);
 
         EditorSceneManager.SaveScene(scene, scenePath);
+    }
+
+    static void AssignAudio(AudioManager am, string bgmPath)
+    {
+        am.masterVolume = 0.5f;
+        var bgm = SpriteSetup.LoadAudio(bgmPath);
+        if (bgm != null) am.bgm = bgm;
+        var coin = SpriteSetup.LoadAudio(SpriteSetup.CoinSfxPath);
+        if (coin != null) am.coin = coin;
+        var hit = SpriteSetup.LoadAudio(SpriteSetup.HitSfxPath);
+        if (hit != null) am.hit = hit;
+        var jump = SpriteSetup.LoadAudio(SpriteSetup.JumpSfxPath);
+        if (jump != null) am.jump = jump;
+        var win = SpriteSetup.LoadAudio(SpriteSetup.WinSfxPath);
+        if (win != null) am.win = win;
+        var gameOver = SpriteSetup.LoadAudio(SpriteSetup.GameOverSfxPath);
+        if (gameOver != null) am.gameOver = gameOver;
+        EditorUtility.SetDirty(am);
     }
 
     static void SetupBuildSettings()
