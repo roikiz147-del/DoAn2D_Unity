@@ -151,12 +151,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edae4dbb74950a9428cd147459139ac1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  masterVolume: 0.5
   bgm: {fileID: 8300000, guid: 27986ec05cce87d4295c47dcb016cf5e, type: 3}
   coin: {fileID: 8300000, guid: 5742fa5360031024f839469a826b5f91, type: 3}
   hit: {fileID: 8300000, guid: f5bc30cf1b633c940beee082d417be4c, type: 3}
   jump: {fileID: 8300000, guid: e1209d5be4f881045b28d0ed77412571, type: 3}
   win: {fileID: 8300000, guid: 81603a56f412ed84880097f00f54977d, type: 3}
   gameOver: {fileID: 8300000, guid: fa353135b70c2db4f9f65ea4e5499609, type: 3}
+  coinOffset: -1
+  hitOffset: -1
+  jumpOffset: -1
+  winOffset: -1
+  gameOverOffset: -1
 --- !u!4 &424692734
 Transform:
   m_ObjectHideFlags: 0
