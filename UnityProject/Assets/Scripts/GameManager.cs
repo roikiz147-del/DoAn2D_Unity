@@ -12,6 +12,10 @@ public class GameManager : MonoBehaviour
     public Font font;
     public string menuScene = "MenuScene";
 
+    [Header("HUD Icons")]
+    public Sprite livesIcon;
+    public Sprite scoreIcon;
+
     public int Score { get; private set; }
     public int Lives { get; private set; }
     public GameState State { get; private set; }
@@ -70,8 +74,26 @@ public class GameManager : MonoBehaviour
     void OnGUI()
     {
         UI.Begin();
-        UI.Label(new Rect(20, 12, 500, 50), "Điểm: " + Score, 36);
-        UI.Label(new Rect(20, 58, 500, 50), "Mạng: " + Lives, 36);
+        if (livesIcon != null)
+        {
+            UI.DrawSprite(new Rect(20, 12, 52, 52), livesIcon);
+            UI.OutlinedLabel(new Rect(80, 14, 240, 48), "x " + Lives.ToString("00"), 36, TextAnchor.MiddleLeft);
+        }
+        else
+        {
+            UI.OutlinedLabel(new Rect(20, 14, 240, 48), "Lives: " + Lives, 36, TextAnchor.MiddleLeft);
+        }
+
+        if (scoreIcon != null)
+        {
+            UI.DrawSprite(new Rect(24, 72, 44, 44), scoreIcon);
+            UI.OutlinedLabel(new Rect(80, 70, 280, 48), ": " + Score, 34, TextAnchor.MiddleLeft);
+        }
+        else
+        {
+            UI.OutlinedLabel(new Rect(20, 70, 280, 48), "Score: " + Score, 34, TextAnchor.MiddleLeft);
+        }
+
         if (player != null) UI.Label(new Rect(20, 675, 500, 40), "Trạng thái: " + player.StateName, 22);
 
         if (State == GameState.Playing)

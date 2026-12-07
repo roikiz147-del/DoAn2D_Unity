@@ -128,6 +128,24 @@ public static class UI
         label.normal.textColor = Color.white;
         GUI.Label(r, t, label);
     }
+    public static void OutlinedLabel(Rect r, string t, int size = 36, TextAnchor a = TextAnchor.MiddleLeft)
+    {
+        label.fontSize = size; label.alignment = a;
+        label.normal.textColor = Color.black;
+        for (int dx = -2; dx <= 2; dx += 2)
+            for (int dy = -2; dy <= 2; dy += 2)
+                if (dx != 0 || dy != 0)
+                    GUI.Label(new Rect(r.x + dx, r.y + dy, r.width, r.height), t, label);
+        label.normal.textColor = Color.white;
+        GUI.Label(r, t, label);
+    }
+    public static void DrawSprite(Rect r, Sprite s)
+    {
+        if (s == null || s.texture == null) return;
+        Rect tr = s.textureRect;
+        Rect uv = new Rect(tr.x / s.texture.width, tr.y / s.texture.height, tr.width / s.texture.width, tr.height / s.texture.height);
+        GUI.DrawTextureWithTexCoords(r, s.texture, uv);
+    }
     public static bool Button(Rect r, string t, int size = 30)
     {
         button.fontSize = size;

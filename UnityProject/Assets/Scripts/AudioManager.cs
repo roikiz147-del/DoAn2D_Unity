@@ -10,7 +10,16 @@ public class AudioManager : MonoBehaviour
 
     void Awake()
     {
-        if (I != null) { Destroy(gameObject); return; }
+        if (I != null)
+        {
+            if (bgm != null && I.music != null && I.music.clip != bgm)
+            {
+                I.music.clip = bgm;
+                I.music.Play();
+            }
+            Destroy(gameObject);
+            return;
+        }
         I = this;
         DontDestroyOnLoad(gameObject);
         music = gameObject.AddComponent<AudioSource>();

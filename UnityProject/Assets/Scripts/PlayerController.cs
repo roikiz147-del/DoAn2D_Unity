@@ -12,7 +12,7 @@ public class PlayerController : MonoBehaviour
     public Sprite[] walk;
     public Sprite[] jump;
 
-    Rigidbody2D rb; SpriteRenderer sr; Collider2D col;
+    Rigidbody2D rb; SpriteRenderer sr, hatSr; Collider2D col;
     Vector2 spawn;
     float h, invul;
     bool grounded;
@@ -22,6 +22,8 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
         col = GetComponent<Collider2D>();
+        var hat = transform.Find("Hat");
+        if (hat != null) hatSr = hat.GetComponent<SpriteRenderer>();
         spawn = transform.position;
     }
 
@@ -61,6 +63,7 @@ public class PlayerController : MonoBehaviour
         Animate();
         if (invul > 0f) { invul -= Time.deltaTime; sr.enabled = ((int)(Time.time * 12f) % 2) == 0 || invul <= 0f; }
         else sr.enabled = true;
+        if (hatSr != null) hatSr.enabled = sr.enabled;
         if (transform.position.y < -8f) GameManager.I.LoseLife(true);   // rơi hố
     }
 
@@ -79,6 +82,7 @@ public class PlayerController : MonoBehaviour
         if (set == null || set.Length == 0) set = idle;
         if (set != null && set.Length > 0) sr.sprite = set[(int)(Time.time * 10f) % set.Length];
         if (h > 0.01f) sr.flipX = false; else if (h < -0.01f) sr.flipX = true;   // quay mặt theo hướng đi
+        if (hatSr != null) hatSr.flipX = sr.flipX;
     }
 
     void OnCollisionEnter2D(Collision2D c) { HitEnemy(c); }
@@ -95,6 +99,10 @@ public class PlayerController : MonoBehaviour
             var v = rb.GetVel(); v.y = 8f; rb.SetVel(v);   // nảy lên
             AudioManager.Hit();
         }
-        else GameManager.I.LoseLife();                       // chạm hông
+        else
+        {
+            e.Attack();
+            GameManager.I.LoseLife();                       // chạm hông
+        }
     }
 }
