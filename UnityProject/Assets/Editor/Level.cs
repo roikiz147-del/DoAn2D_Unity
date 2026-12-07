@@ -36,6 +36,119 @@ public static class LevelSetup
         Debug.Log("[LevelSetup] Done building GameScene and MenuScene (active: MenuScene).");
     }
 
+    [MenuItem("Tools/Upgrade Existing Level Layout (Keep Map)")]
+    public static void UpgradeExistingLayout()
+    {
+        SpriteSetup.SliceAll();
+        var lepSprites = SpriteSetup.LoadSpriteMap(SpriteSetup.LepPath);
+        var coinFrames = SpriteSetup.LoadNamedSprites(SpriteSetup.CoinsPath, "Coin_", 16);
+        var coinVanishFrames = SpriteSetup.LoadNamedSprites(SpriteSetup.CoinsPath, "Coin_Vanish_", 7);
+        var pineFrames = SpriteSetup.LoadNamedSprites(SpriteSetup.PinePath, "Pine_", 8);
+        var pineVanishFrames = SpriteSetup.LoadNamedSprites(SpriteSetup.PinePath, "Pine_Vanish_", 7);
+        var snailWalk = SpriteSetup.LoadNamedSprites(SpriteSetup.EnemiesPath, "Snail_", 5);
+        var snailDead = SpriteSetup.LoadNamedSprites(SpriteSetup.EnemiesPath, "Snail_Dead_", 5);
+        var bgSprites = SpriteSetup.LoadSpriteMap(SpriteSetup.World1BgPath);
+        var doorSprites = SpriteSetup.LoadSpriteMap(SpriteSetup.LevelSelectPath);
+        doorSprites.TryGetValue("Goal_ArchDoor", out var goalDoorSprite);
+
+        SetupMenuScene();
+
+        string scenePath = "Assets/Scenes/GameScene.unity";
+        Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+
+        // 1. GameManager HUD icons & fonts
+        var gm = Object.FindObjectOfType<GameManager>();
+        if (gm != null)
+        {
+            var customFont = SpriteSetup.LoadFont();
+            var uiFont = SpriteSetup.LoadUiFont();
+            if (customFont != null) gm.font = customFont;
+            if (uiFont != null) gm.uiFont = uiFont;
+            var hudMap = SpriteSetup.LoadSpriteMap(SpriteSetup.LW3AssetsPath);
+            if (hudMap.TryGetValue("Lep_Head_Icon", out var headIcon)) gm.livesIcon = headIcon;
+            if (coinFrames != null && coinFrames.Length > 6) gm.scoreIcon = coinFrames[6];
+            EditorUtility.SetDirty(gm);
+        }
+
+        // 2. AudioManager (World_1.mp3 + 5 SFX + 50% master volume)
+        var am = Object.FindObjectOfType<AudioManager>();
+        if (am == null) am = new GameObject("AudioManager").AddComponent<AudioManager>();
+        AssignAudio(am, SpriteSetup.World1MusicPath);
+
+        // 3. Upgrade all Collectible (Coin & Pine) in place
+        foreach (var col in Object.FindObjectsOfType<Collectible>())
+        {
+            bool isPine = col.name.StartsWith("Pine") || col.points == 5;
+            col.frames = isPine ? pineFrames : coinFrames;
+            col.vanishFrames = isPine ? pineVanishFrames : coinVanishFrames;
+            col.fps = 12f;
+            col.vanishFps = 18f;
+            var sr = col.GetComponent<SpriteRenderer>();
+            if (sr != null && col.frames != null && col.frames.Length > 0)
+            {
+                sr.sprite = col.frames[Mathf.Min(6, col.frames.Length - 1)];
+                sr.color = Color.white;
+            }
+            EditorUtility.SetDirty(col);
+        }
+
+        // 4. Upgrade all EnemyPatrol in place
+        foreach (var ep in Object.FindObjectsOfType<EnemyPatrol>())
+        {
+            ep.walkFrames = snailWalk;
+            ep.deathFrames = snailDead;
+            var sr = ep.GetComponent<SpriteRenderer>();
+            if (sr != null && snailWalk != null && snailWalk.Length > 0)
+            {
+                sr.sprite = snailWalk[0];
+                sr.color = Color.white;
+            }
+            EditorUtility.SetDirty(ep);
+        }
+
+        // 5. Ensure Player has Hat child
+        var pc = Object.FindObjectOfType<PlayerController>();
+        if (pc != null && pc.transform.Find("Hat") == null && lepSprites.TryGetValue("Lep_0", out var hatSprite))
+        {
+            var psr = pc.GetComponent<SpriteRenderer>();
+            float topY = (psr != null && psr.sprite != null) ? psr.sprite.bounds.max.y : 0.53f;
+            var hat = new GameObject("Hat");
+            hat.transform.SetParent(pc.transform, false);
+            hat.transform.localPosition = new Vector3(0f, topY - 0.10f, 0f);
+            var hsr = hat.AddComponent<SpriteRenderer>();
+            hsr.sprite = hatSprite;
+            hsr.sortingOrder = 6;
+            EditorUtility.SetDirty(pc);
+        }
+
+        // 6. Add Background parallax if missing
+        if (Object.FindObjectOfType<Background>() == null)
+        {
+            var bgRoot = new GameObject("Background");
+            var bgComp = bgRoot.AddComponent<Background>();
+            bgComp.cam = Camera.main != null ? Camera.main.transform : null;
+            if (bgSprites.TryGetValue("BG_SkyRainbow", out var skySp))
+            {
+                var skyLayer = new GameObject("SkyLayer");
+                skyLayer.transform.SetParent(bgRoot.transform, false);
+                skyLayer.transform.position = new Vector3(0f, 0.2f, 10f);
+                skyLayer.transform.localEulerAngles = new Vector3(0f, 0f, -90f);
+                float skyScale = 22f / skySp.bounds.size.y;
+                skyLayer.transform.localScale = new Vector3(skyScale, skyScale, 1f);
+                var ssr = skyLayer.AddComponent<SpriteRenderer>();
+                ssr.sprite = skySp;
+                ssr.sortingOrder = -100;
+                bgComp.skyLayer = skyLayer.transform;
+                bgComp.skyParallax = 1f;
+            }
+        }
+
+        EditorSceneManager.SaveScene(scene, scenePath);
+        EditorSceneManager.OpenScene("Assets/Scenes/MenuScene.unity", OpenSceneMode.Single);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[LevelSetup] Upgraded existing feat/level-1 layout with AudioManager, HUD, SFX, Snail, Coin/Pine animations, and Background.");
+    }
+
     static void SetupGameScene(
         Dictionary<string, Sprite> lepSprites,
         Dictionary<string, Sprite> pipeSprites,
