@@ -23,7 +23,8 @@ public class GameManager : MonoBehaviour
         UI.SetFont(font);
         Time.timeScale = 1f;
         Score = 0; Lives = startLives; State = GameState.Playing;
-        player = GetComponent<LevelBuilder>().Build();
+        player = FindObjectOfType<PlayerController>();
+        if (player == null) player = GetComponent<LevelBuilder>().Build();
     }
     void OnDestroy() { Time.timeScale = 1f; }
 

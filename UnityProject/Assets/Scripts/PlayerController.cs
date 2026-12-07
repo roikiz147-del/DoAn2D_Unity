@@ -7,11 +7,23 @@ public class PlayerController : MonoBehaviour
     public string StateName = "Idle";
     public bool Invulnerable => invul > 0f;
 
+    [Header("Sprites")]
+    public Sprite[] idle;
+    public Sprite[] walk;
+    public Sprite[] jump;
+
     Rigidbody2D rb; SpriteRenderer sr; Collider2D col;
-    Sprite[] idle, walk, jump;
     Vector2 spawn;
     float h, invul;
     bool grounded;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        sr = GetComponent<SpriteRenderer>();
+        col = GetComponent<Collider2D>();
+        spawn = transform.position;
+    }
 
     public void Init(Vector2 spawnPoint, Sprite[] idleS, Sprite[] walkS, Sprite[] jumpS)
     {
