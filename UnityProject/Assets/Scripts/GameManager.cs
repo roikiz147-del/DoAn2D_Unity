@@ -1,0 +1,97 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public enum GameState { Playing, Paused, Won, GameOver }
+
+// Gắn vào object "Game" trong GameScene (cùng với LevelBuilder)
+[RequireComponent(typeof(LevelBuilder))]
+public class GameManager : MonoBehaviour
+{
+    public static GameManager I;
+    public int startLives = 3;
+    public Font font;
+    public string menuScene = "MenuScene";
+
+    public int Score { get; private set; }
+    public int Lives { get; private set; }
+    public GameState State { get; private set; }
+    PlayerController player;
+
+    void Awake()
+    {
+        I = this;
+        UI.SetFont(font);
+        Time.timeScale = 1f;
+        Score = 0; Lives = startLives; State = GameState.Playing;
+        player = GetComponent<LevelBuilder>().Build();
+    }
+    void OnDestroy() { Time.timeScale = 1f; }
+
+    void Update()
+    {
+        if (Inp.PauseDown())
+        {
+            if (State == GameState.Playing) Pause();
+            else if (State == GameState.Paused) Resume();
+        }
+    }
+
+    public void Pause() { if (State != GameState.Playing) return; State = GameState.Paused; Time.timeScale = 0f; }
+    public void Resume() { if (State != GameState.Paused) return; State = GameState.Playing; Time.timeScale = 1f; }
+
+    public void AddScore(int p) { if (State == GameState.Playing) Score += p; }
+
+    // fell = rơi hố (luôn tính); va chạm quái bị chặn khi đang bất tử ngắn sau hồi sinh
+    public void LoseLife(bool fell = false)
+    {
+        if (State != GameState.Playing) return;
+        if (!fell && player.Invulnerable) return;
+        Lives--;
+        AudioManager.Hit();
+        if (Lives <= 0)
+        {
+            Lives = 0; State = GameState.GameOver; Time.timeScale = 0f;
+            AudioManager.GameOver();
+        }
+        else player.Respawn();   // giữ nguyên điểm và xu đã thu
+    }
+
+    public void Win()
+    {
+        if (State != GameState.Playing || Lives <= 0) return;
+        State = GameState.Won; Time.timeScale = 0f;
+        AudioManager.Win();
+    }
+
+    public void Restart() { Time.timeScale = 1f; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }
+    public void ToMenu() { Time.timeScale = 1f; SceneManager.LoadScene(menuScene); }
+
+    void OnGUI()
+    {
+        UI.Begin();
+        UI.Label(new Rect(20, 12, 500, 50), "Điểm: " + Score, 36);
+        UI.Label(new Rect(20, 58, 500, 50), "Mạng: " + Lives, 36);
+        if (player != null) UI.Label(new Rect(20, 675, 500, 40), "Trạng thái: " + player.StateName, 22);
+
+        if (State == GameState.Playing)
+        {
+            if (UI.Button(new Rect(1110, 15, 150, 50), "Tạm dừng", 24)) Pause();
+        }
+        else if (State == GameState.Paused)
+        {
+            UI.Dim(0.6f);
+            UI.Label(new Rect(0, 150, UI.W, 100), "TẠM DỪNG", 70, TextAnchor.MiddleCenter);
+            if (UI.Button(new Rect(490, 280, 300, 65), "Tiếp tục")) Resume();
+            if (UI.Button(new Rect(490, 360, 300, 65), "Chơi lại")) Restart();
+            if (UI.Button(new Rect(490, 440, 300, 65), "Về menu")) ToMenu();
+        }
+        else
+        {
+            UI.Dim(0.6f);
+            UI.Label(new Rect(0, 150, UI.W, 100), State == GameState.Won ? "CHIẾN THẮNG!" : "GAME OVER", 70, TextAnchor.MiddleCenter);
+            UI.Label(new Rect(0, 245, UI.W, 60), "Điểm: " + Score, 40, TextAnchor.MiddleCenter);
+            if (UI.Button(new Rect(490, 340, 300, 65), "Chơi lại")) Restart();
+            if (UI.Button(new Rect(490, 420, 300, 65), "Về menu")) ToMenu();
+        }
+    }
+}
