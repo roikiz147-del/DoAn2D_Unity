@@ -113,6 +113,12 @@ public static class UI
             if (font != null) { label.font = font; button.font = font; }
         }
     }
+    // Đặt cùng một màu cho mọi trạng thái (normal/hover/active/focused) => không còn hiệu ứng khi rê chuột
+    static void SetColor(GUIStyle st, Color c)
+    {
+        st.normal.textColor = st.hover.textColor = st.active.textColor = st.focused.textColor = c;
+        st.onNormal.textColor = st.onHover.textColor = st.onActive.textColor = st.onFocused.textColor = c;
+    }
     public static void Dim(float a)
     {
         var old = GUI.color;
@@ -123,28 +129,31 @@ public static class UI
     public static void Label(Rect r, string t, int size = 32, TextAnchor a = TextAnchor.UpperLeft)
     {
         label.fontSize = size; label.alignment = a;
-        label.normal.textColor = Color.black;
+        SetColor(label, Color.black);
         GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), t, label);
-        label.normal.textColor = Color.white;
+        SetColor(label, Color.white);
         GUI.Label(r, t, label);
     }
     public static void OutlinedLabel(Rect r, string t, int size = 36, TextAnchor a = TextAnchor.MiddleLeft)
     {
         label.fontSize = size; label.alignment = a;
-        label.normal.textColor = Color.black;
+        SetColor(label, Color.black);
         for (int dx = -2; dx <= 2; dx += 2)
             for (int dy = -2; dy <= 2; dy += 2)
                 if (dx != 0 || dy != 0)
                     GUI.Label(new Rect(r.x + dx, r.y + dy, r.width, r.height), t, label);
-        label.normal.textColor = Color.white;
+        SetColor(label, Color.white);
         GUI.Label(r, t, label);
     }
+    // Vẽ sprite (kể cả sprite cắt từ atlas), giữ đúng tỉ lệ trong khung r
     public static void DrawSprite(Rect r, Sprite s)
     {
         if (s == null || s.texture == null) return;
-        Rect tr = s.textureRect;
-        Rect uv = new Rect(tr.x / s.texture.width, tr.y / s.texture.height, tr.width / s.texture.width, tr.height / s.texture.height);
-        GUI.DrawTextureWithTexCoords(r, s.texture, uv);
+        var tr = s.textureRect; var tex = s.texture;
+        var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+        float k = Mathf.Min(r.width / tr.width, r.height / tr.height);
+        float w = tr.width * k, h = tr.height * k;
+        GUI.DrawTextureWithTexCoords(new Rect(r.x + (r.width - w) / 2f, r.y + (r.height - h) / 2f, w, h), tex, uv);
     }
     public static bool Button(Rect r, string t, int size = 30)
     {
