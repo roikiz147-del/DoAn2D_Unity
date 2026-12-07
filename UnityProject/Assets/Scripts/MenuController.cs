@@ -6,6 +6,10 @@ public class MenuController : MonoBehaviour
 {
     public Sprite background;
     public Font font;
+    [Header("Bảng hướng dẫn (có thể để trống)")]
+    public Sprite logo;        // chữ "Lep's World" cắt từ Menu-hd
+    public Sprite coinIcon;    // xu vàng
+    public Sprite pineIcon;    // quả thông xanh
     public string gameScene = "GameScene";
     bool help;
 
@@ -30,22 +34,31 @@ public class MenuController : MonoBehaviour
             if (UI.Button(new Rect(490, 360, 300, 70), "Hướng dẫn")) help = true;
             if (UI.Button(new Rect(490, 450, 300, 70), "Thoát")) Application.Quit();
         }
-        else
-        {
-            UI.Dim(0.65f);
-            UI.Label(new Rect(0, 30, UI.W, 70), "HƯỚNG DẪN", 56, TextAnchor.MiddleCenter);
-            UI.Label(new Rect(200, 110, 880, 480),
-                "ĐIỀU KHIỂN\n" +
-                "- Phím mũi tên Trái/Phải (hoặc A/D): đi trái/phải\n" +
-                "- Space / mũi tên Lên / W: nhảy (chỉ nhảy khi đang chạm đất hoặc đứng trên bệ)\n" +
-                "- P hoặc Esc: tạm dừng / tiếp tục\n\n" +
-                "MỤC TIÊU\n" +
-                "- Vượt các bệ và hố, thu xu (+10 điểm) và quả thông (+5 điểm), chạm cột cờ ở đích.\n\n" +
-                "THẮNG / THUA\n" +
-                "- Thắng: về đích khi còn mạng.\n" +
-                "- Thua: hết 3 mạng. Chạm quái bên hông hoặc rơi xuống hố mất 1 mạng.\n" +
-                "- Giẫm lên đầu quái khi đang rơi để tiêu diệt nó.", 26);
-            if (UI.Button(new Rect(490, 610, 300, 70), "Trở về menu")) help = false;
-        }
+        else DrawHelp();
+    }
+
+    void Row(float y, float h, Sprite icon, string text)
+    {
+        if (icon != null) UI.DrawSprite(new Rect(290, y, 50, 50), icon);
+        else UI.Label(new Rect(290, y, 50, 50), "-", 32, TextAnchor.UpperCenter);
+        UI.Label(new Rect(355, y, 640, h), text, 28);
+    }
+
+    void DrawHelp()
+    {
+        UI.Dim(0.65f);
+        if (logo != null) UI.DrawSprite(new Rect(340, 20, 600, 130), logo);
+        else UI.Label(new Rect(0, 40, UI.W, 90), "LEP'S WORLD", 64, TextAnchor.MiddleCenter);
+
+        UI.Label(new Rect(290, 150, 700, 40), "HƯỚNG DẪN", 30);
+        Row(195, 45, null, "A / D (hoặc mũi tên Trái/Phải): di chuyển");
+        Row(245, 45, null, "Space (hoặc W / mũi tên Lên): nhảy");
+        Row(295, 45, null, "P hoặc Esc: tạm dừng / tiếp tục");
+        Row(345, 45, coinIcon, "Xu vàng: +10 điểm");
+        Row(395, 45, pineIcon, "Quả thông xanh: +5 điểm");
+        Row(445, 80, null, "Mục tiêu: vượt hố và bệ, giẫm lên đầu quái để diệt, chạm cờ ở đích");
+        Row(525, 80, null, "Thắng: về đích khi còn mạng. Thua: hết 3 mạng (chạm quái bên hông hoặc rơi hố mất 1 mạng)");
+
+        if (UI.Button(new Rect(490, 630, 300, 65), "Trở về menu")) help = false;
     }
 }
